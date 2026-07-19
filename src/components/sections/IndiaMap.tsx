@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { X, MapPin, Feather } from "lucide-react";
 import { DREAM_COLORS } from "@/data/dreams";
 import { Button } from "@/components/ui/button";
+import { easeOut, smoothTransition } from "@/lib/motion";
 
 export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
   const stories = useStoriesStore((s) => s.stories);
@@ -47,13 +48,21 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
                     const isHover = hovered === state.name;
                     const count = byState.get(state.name) ?? 0;
                     const hasStories = count > 0;
-                    // Fade nearby (non-selected) states when a selection is active
                     const dimmed = selected && !isSel;
+                    const toggleSelected = () =>
+                      setSelected(isSel ? null : state.name);
+
                     return (
                       <motion.path
                         key={state.id}
                         d={state.d}
-                        onClick={() => setSelected(isSel ? null : state.name)}
+                        onClick={toggleSelected}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            toggleSelected();
+                          }
+                        }}
                         onMouseEnter={() => setHovered(state.name)}
                         onMouseLeave={() => setHovered(null)}
                         initial={false}
@@ -61,25 +70,26 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
                           fill: isSel
                             ? "var(--india-green)"
                             : isHover
-                            ? "var(--saffron)"
-                            : hasStories
-                            ? "var(--saffron)"
-                            : "var(--muted)",
+                              ? "var(--saffron)"
+                              : hasStories
+                                ? "var(--saffron)"
+                                : "var(--muted)",
                           opacity: isSel
                             ? 1
                             : isHover
-                            ? 0.85
-                            : dimmed
-                            ? 0.18
-                            : hasStories
-                            ? 0.42
-                            : 0.5,
+                              ? 0.85
+                              : dimmed
+                                ? 0.18
+                                : hasStories
+                                  ? 0.42
+                                  : 0.5,
                         }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ ...smoothTransition, duration: 0.32 }}
                         stroke="var(--background)"
                         strokeWidth={1.5}
-                        style={{ cursor: "pointer" }}
+                        style={{ cursor: "pointer", outline: "none" }}
                         role="button"
+                        tabIndex={0}
                         aria-label={`${state.name}: ${count} stories`}
                       />
                     );
@@ -88,16 +98,20 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
               </svg>
               <div className="mt-3 flex flex-wrap items-center gap-4 px-2 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-saffron/60" /> Has stories
+                  <span className="h-3 w-3 rounded-sm bg-saffron/60" /> Has
+                  stories
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="h-3 w-3 rounded-sm bg-india-green" /> Selected
+                  <span className="h-3 w-3 rounded-sm bg-india-green" />{" "}
+                  Selected
                 </div>
                 {hovered && (
                   <div className="ml-auto flex items-center gap-1.5">
                     <MapPin className="h-3 w-3" />
-                    <span className="font-medium text-foreground">{hovered}</span>
-                    <span>· {byState.get(hovered) ?? 0} stories</span>
+                    <span className="font-medium text-foreground">
+                      {hovered}
+                    </span>
+                    <span>&middot; {byState.get(hovered) ?? 0} stories</span>
                   </div>
                 )}
               </div>
@@ -105,23 +119,25 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
           </Reveal>
 
           <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-elegant md:p-8">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {selected && selectedRegion ? (
                 <motion.div
                   key={selected}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.4, ease: easeOut }}
                 >
-                  <div className="mb-5 flex items-center justify-between">
-                    <div>
+                  <div className="mb-5 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
                       <p className="text-xs uppercase tracking-widest text-muted-foreground">
                         Stories from
                       </p>
-                      <h3 className="font-display text-2xl">{selected}</h3>
+                      <h3 className="truncate font-display text-2xl">
+                        {selected}
+                      </h3>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <Badge className="border-0 bg-india-green/15 text-india-green">
                         {filtered.length}{" "}
                         {filtered.length === 1 ? "story" : "stories"}
@@ -129,7 +145,7 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
                       <button
                         onClick={() => setSelected(null)}
                         aria-label="Clear selection"
-                        className="rounded-full border border-border p-2 text-muted-foreground transition-colors hover:bg-muted"
+                        className="rounded-full border border-border p-2 text-muted-foreground transition-all duration-300 hover:bg-muted active:scale-95"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -153,7 +169,7 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
                       </p>
                       <Button
                         onClick={onShareClick}
-                        className="mt-6 rounded-full bg-primary px-6 shadow-elegant hover:-translate-y-0.5 hover:shadow-float"
+                        className="mt-6 rounded-full bg-primary px-6 shadow-elegant transition-all duration-300 hover:-translate-y-0.5 hover:shadow-float active:translate-y-0"
                       >
                         Share Your Story
                       </Button>
@@ -175,18 +191,18 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
                             hidden: { opacity: 0, y: 8 },
                             show: { opacity: 1, y: 0 },
                           }}
-                          transition={{ duration: 0.4 }}
+                          transition={{ duration: 0.4, ease: easeOut }}
                           className="rounded-2xl border border-border/50 bg-background/40 p-4"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium">
+                            <span className="truncate text-sm font-medium">
                               {s.anonymous ? "Anonymous" : s.name}
                             </span>
-                            <span className="text-xs text-muted-foreground">
-                              · {s.city}
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              &middot; {s.city}
                             </span>
                             <Badge
-                              className={`ml-auto border-0 ${DREAM_COLORS[s.dream]}`}
+                              className={`ml-auto shrink-0 border-0 ${DREAM_COLORS[s.dream]}`}
                             >
                               {s.dream}
                             </Badge>
@@ -205,6 +221,7 @@ export function IndiaMap({ onShareClick }: { onShareClick?: () => void }) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: easeOut }}
                   className="flex h-full min-h-[280px] flex-col items-center justify-center text-center"
                 >
                   <p className="font-display text-xl">Select a state</p>

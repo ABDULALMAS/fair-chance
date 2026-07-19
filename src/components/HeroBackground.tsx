@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 
 /**
@@ -7,6 +7,7 @@ import { useRef } from "react";
  */
 export function HeroBackground() {
   const ref = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -29,7 +30,7 @@ export function HeroBackground() {
 
       {/* Concentric Ashoka-style rings, faint */}
       <motion.svg
-        style={{ rotate }}
+        style={{ rotate: shouldReduceMotion ? 0 : rotate }}
         className="absolute -right-40 -top-40 h-[560px] w-[560px] text-primary/[0.05]"
         viewBox="0 0 200 200"
       >
@@ -63,7 +64,7 @@ export function HeroBackground() {
 
       {/* Books - bottom left */}
       <motion.svg
-        style={{ y: y2 }}
+        style={{ y: shouldReduceMotion ? 0 : y2 }}
         className="absolute -bottom-8 left-6 h-40 w-40 text-primary/[0.07] md:h-56 md:w-56"
         viewBox="0 0 64 64"
         fill="none"
@@ -79,7 +80,7 @@ export function HeroBackground() {
 
       {/* Graduation cap - top right */}
       <motion.svg
-        style={{ y: y1 }}
+        style={{ y: shouldReduceMotion ? 0 : y1 }}
         className="absolute right-10 top-24 h-28 w-28 text-primary/[0.08] md:h-40 md:w-40"
         viewBox="0 0 64 64"
         fill="none"
@@ -94,7 +95,7 @@ export function HeroBackground() {
 
       {/* Pencil - center right */}
       <motion.svg
-        style={{ y: y3 }}
+        style={{ y: shouldReduceMotion ? 0 : y3 }}
         className="absolute right-1/4 top-1/2 h-24 w-24 -rotate-45 text-saffron/25 md:h-32 md:w-32"
         viewBox="0 0 64 64"
         fill="none"
@@ -108,7 +109,7 @@ export function HeroBackground() {
 
       {/* Paper airplane - upper mid */}
       <motion.svg
-        style={{ y: y2 }}
+        style={{ y: shouldReduceMotion ? 0 : y2 }}
         className="absolute left-1/3 top-16 h-16 w-16 text-india-green/30 md:h-24 md:w-24"
         viewBox="0 0 64 64"
         fill="none"

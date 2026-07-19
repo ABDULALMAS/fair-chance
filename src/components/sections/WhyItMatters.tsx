@@ -1,12 +1,12 @@
 import { Reveal } from "@/components/Reveal";
 import { Clock, ShieldCheck, Sprout } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const ITEMS = [
   {
     icon: Clock,
     title: "Years of Preparation",
-    body: "Families make enormous sacrifices — savings, land, sleep — long before the exam hall opens its doors.",
+    body: "Families make enormous sacrifices - savings, land, sleep - long before the exam hall opens its doors.",
     color: "text-saffron",
   },
   {
@@ -18,12 +18,14 @@ const ITEMS = [
   {
     icon: Sprout,
     title: "Future",
-    body: "Education shapes the country's future — one classroom, one honest result, one dream at a time.",
+    body: "Education shapes the country's future - one classroom, one honest result, one dream at a time.",
     color: "text-india-green",
   },
 ];
 
 export function WhyItMatters() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section className="relative py-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -44,9 +46,9 @@ export function WhyItMatters() {
           {ITEMS.map((it, idx) => (
             <Reveal key={it.title} delay={idx * 0.08}>
               <motion.div
-                whileHover={{ y: -6 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="h-full rounded-3xl border border-border/60 bg-card p-8 shadow-elegant"
+                whileHover={shouldReduceMotion ? undefined : { y: -6 }}
+                transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                className="h-full rounded-3xl border border-border/60 bg-card p-8 shadow-elegant transition-shadow duration-300 hover:shadow-float"
               >
                 <div className={`inline-flex rounded-2xl bg-muted p-3 ${it.color}`}>
                   <it.icon className="h-6 w-6" />

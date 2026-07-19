@@ -1,10 +1,6 @@
-import { motion, type Variants } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
-
-const variants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
-};
+import { revealVariants, revealViewport, smoothTransition } from "@/lib/motion";
 
 export function Reveal({
   children,
@@ -15,14 +11,17 @@ export function Reveal({
   delay?: number;
   className?: string;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      variants={variants}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ delay }}
+      custom={delay}
+      variants={shouldReduceMotion ? undefined : revealVariants}
+      initial={shouldReduceMotion ? false : "hidden"}
+      whileInView={shouldReduceMotion ? undefined : "show"}
+      viewport={revealViewport}
+      transition={smoothTransition}
     >
       {children}
     </motion.div>

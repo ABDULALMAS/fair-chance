@@ -2,12 +2,25 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { Reveal } from "@/components/Reveal";
 import { BookOpen, GraduationCap, Sparkles, Sunrise, Target } from "lucide-react";
+import { smoothTransition } from "@/lib/motion";
 
 const STEPS = [
-  { icon: Sunrise, title: "Dream", body: "A small idea, whispered at a kitchen table." },
-  { icon: BookOpen, title: "Preparation", body: "Years of study, sacrifice, quiet mornings." },
+  {
+    icon: Sunrise,
+    title: "Dream",
+    body: "A small idea, whispered at a kitchen table.",
+  },
+  {
+    icon: BookOpen,
+    title: "Preparation",
+    body: "Years of study, sacrifice, quiet mornings.",
+  },
   { icon: Target, title: "Examination", body: "One paper. One honest chance." },
-  { icon: GraduationCap, title: "Results", body: "A name on a list — and a life that changes." },
+  {
+    icon: GraduationCap,
+    title: "Results",
+    body: "A name on a list - and a life that changes.",
+  },
   { icon: Sparkles, title: "Future", body: "A country built one fair result at a time." },
 ];
 
@@ -32,12 +45,12 @@ export function JourneyTimeline() {
         </Reveal>
 
         <div ref={ref} className="relative mt-16">
-          {/* Desktop horizontal */}
           <div className="hidden md:block">
             <div className="relative">
               <div className="absolute left-6 right-6 top-8 h-px bg-border" />
               <motion.div
                 style={{ width }}
+                transition={smoothTransition}
                 className="absolute left-6 top-8 h-px bg-gradient-to-r from-saffron via-primary to-india-green"
               />
               <div className="relative grid grid-cols-5">
@@ -58,10 +71,9 @@ export function JourneyTimeline() {
             </div>
           </div>
 
-          {/* Mobile vertical */}
           <div className="md:hidden">
             <div className="relative pl-8">
-              <div className="absolute left-4 top-2 bottom-2 w-px bg-border" />
+              <div className="absolute bottom-2 left-4 top-2 w-px bg-border" />
               {STEPS.map((s, i) => (
                 <Reveal key={s.title} delay={i * 0.06}>
                   <div className="relative mb-8">

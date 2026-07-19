@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Reveal } from "@/components/Reveal";
 import { BookMarked, MapPin, Sparkles, PenLine } from "lucide-react";
+import { easeOut } from "@/lib/motion";
 
 const STATS = [
   {
@@ -25,7 +26,7 @@ const STATS = [
   {
     icon: PenLine,
     label: "Your Story",
-    value: "—",
+    value: "-",
     caption: "Could Be Next",
   },
 ];
@@ -48,11 +49,11 @@ export function MeaningfulStats() {
                 transition={{
                   duration: 0.75,
                   delay: i * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
+                  ease: easeOut,
                 }}
-                className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card p-6 text-center shadow-elegant transition-all duration-500 hover:-translate-y-1 hover:shadow-float md:p-8"
+                className="group relative overflow-hidden rounded-3xl border border-border/60 bg-card p-6 text-center shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:shadow-float md:p-8"
               >
-                <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-saffron/12 text-saffron transition-transform duration-500 group-hover:scale-110">
+                <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-saffron/12 text-saffron transition-transform duration-300 group-hover:scale-105">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="mt-5 font-display text-4xl font-semibold tracking-tight md:text-5xl">

@@ -1,18 +1,20 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { QUOTES } from "@/data/quotes";
 import { Quote } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { easeOut } from "@/lib/motion";
 
 export function QuotesCarousel() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || shouldReduceMotion) return;
     const t = setInterval(() => setI((v) => (v + 1) % QUOTES.length), 10000);
     return () => clearInterval(t);
-  }, [paused]);
+  }, [paused, shouldReduceMotion]);
 
   const q = QUOTES[i];
 
@@ -34,20 +36,20 @@ export function QuotesCarousel() {
           onMouseLeave={() => setPaused(false)}
         >
           <Quote className="absolute -top-6 left-1/2 h-10 w-10 -translate-x-1/2 text-saffron/60" />
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.blockquote
               key={i}
-              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -14, filter: "blur(6px)" }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -14 }}
+              transition={{ duration: 0.65, ease: easeOut }}
               className="mx-auto max-w-3xl text-center"
             >
               <p className="font-display text-2xl italic leading-snug text-foreground md:text-4xl">
-                “{q.text}”
+                &ldquo;{q.text}&rdquo;
               </p>
               <footer className="mt-6 text-sm text-muted-foreground">
-                — {q.author}, {q.city}
+                - {q.author}, {q.city}
               </footer>
             </motion.blockquote>
           </AnimatePresence>
@@ -58,7 +60,7 @@ export function QuotesCarousel() {
                 key={idx}
                 onClick={() => setI(idx)}
                 aria-label={`Quote ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 rounded-full transition-all duration-300 ${
                   idx === i ? "w-8 bg-primary" : "w-1.5 bg-border"
                 }`}
               />

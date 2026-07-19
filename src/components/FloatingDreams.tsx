@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
 const WORDS = [
   "Doctor", "Teacher", "Scientist", "IAS", "Pilot", "Engineer",
@@ -32,6 +38,7 @@ interface FloatingWord {
  */
 export function FloatingDreams() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const smx = useSpring(mx, { stiffness: 40, damping: 20, mass: 0.6 });
@@ -57,7 +64,7 @@ export function FloatingDreams() {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || shouldReduceMotion) return;
     const onMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
@@ -67,7 +74,7 @@ export function FloatingDreams() {
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);
-  }, [mx, my]);
+  }, [mx, my, shouldReduceMotion]);
 
   return (
     <div
@@ -76,7 +83,13 @@ export function FloatingDreams() {
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
       {words.map((w, i) => (
-        <FloatingWordEl key={w.word + i} w={w} smx={smx} smy={smy} />
+        <FloatingWordEl
+          key={w.word + i}
+          w={w}
+          smx={smx}
+          smy={smy}
+          shouldReduceMotion={shouldReduceMotion}
+        />
       ))}
     </div>
   );
@@ -86,10 +99,12 @@ function FloatingWordEl({
   w,
   smx,
   smy,
+  shouldReduceMotion,
 }: {
   w: FloatingWord;
   smx: ReturnType<typeof useSpring>;
   smy: ReturnType<typeof useSpring>;
+  shouldReduceMotion: boolean | null;
 }) {
   // Near words move more; distant blurred words drift almost nothing.
   const amp = 30 * w.depth;
@@ -101,25 +116,34 @@ function FloatingWordEl({
       style={{
         left: `${w.x}%`,
         top: `${w.y}%`,
-        x: tx,
-        y: ty,
+        x: shouldReduceMotion ? 0 : tx,
+        y: shouldReduceMotion ? 0 : ty,
         filter: w.blur ? `blur(${w.blur}px)` : undefined,
         fontSize: `${w.size}rem`,
       }}
       className="absolute -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-display italic tracking-tight text-primary"
-      initial={{ opacity: 0 }}
-      animate={{
-        opacity: [0, w.opacity, w.opacity, 0],
-        y: [0, -18, 0],
-      }}
-      transition={{
-        duration: w.duration,
-        delay: w.delay,
-        repeat: Infinity,
-        ease: "easeInOut",
-      }}
+      initial={false}
     >
-      {w.word}
+      <motion.span
+        className="block"
+        initial={{ opacity: shouldReduceMotion ? w.opacity : 0 }}
+        animate={
+          shouldReduceMotion
+            ? { opacity: w.opacity }
+            : {
+                opacity: [0, w.opacity, w.opacity, 0],
+                y: [0, -18, 0],
+              }
+        }
+        transition={{
+          duration: w.duration,
+          delay: w.delay,
+          repeat: shouldReduceMotion ? 0 : Infinity,
+          ease: "easeInOut",
+        }}
+      >
+        {w.word}
+      </motion.span>
     </motion.span>
   );
 }

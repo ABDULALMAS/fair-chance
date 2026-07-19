@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/sections/Hero";
 import { WhyThisWall } from "@/components/sections/WhyThisWall";
@@ -14,6 +14,7 @@ import { ShareStoryModal } from "@/components/ShareStoryModal";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { DreamCounter } from "@/components/DreamCounter";
 import { Toaster } from "@/components/ui/sonner";
+import { useStoriesStore } from "@/store/stories";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,8 +22,7 @@ export const Route = createFileRoute("/")({
       { title: "The Wall of Aspirations — Every Dream Deserves a Fair Chance" },
       {
         name: "description",
-        content:
-          "An independent civic tribute to India's students.",
+        content: "An independent civic tribute to India's students.",
       },
 
       // Open Graph
@@ -32,8 +32,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:description",
-        content:
-          "Millions prepare. Every dream deserves a fair chance.",
+        content: "Millions prepare. Every dream deserves a fair chance.",
       },
       {
         property: "og:image",
@@ -68,6 +67,11 @@ export const Route = createFileRoute("/")({
 
 function LandingPage() {
   const [open, setOpen] = useState(false);
+  const fetchStories = useStoriesStore((s) => s.fetchStories);
+
+  useEffect(() => {
+    void fetchStories();
+  }, [fetchStories]);
 
   const scrollToWall = () => {
     document.getElementById("story-wall")?.scrollIntoView({ behavior: "smooth" });
