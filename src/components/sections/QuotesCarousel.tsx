@@ -8,11 +8,11 @@ import { easeOut } from "@/lib/motion";
 export function QuotesCarousel() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   useEffect(() => {
     if (paused || shouldReduceMotion) return;
-    const t = setInterval(() => setI((v) => (v + 1) % QUOTES.length), 10000);
+    const t = setInterval(() => setI((v) => (v + 1) % QUOTES.length), 6000);
     return () => clearInterval(t);
   }, [paused, shouldReduceMotion]);
 

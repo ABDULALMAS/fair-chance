@@ -38,7 +38,7 @@ interface FloatingWord {
  */
 export function FloatingDreams() {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const smx = useSpring(mx, { stiffness: 40, damping: 20, mass: 0.6 });

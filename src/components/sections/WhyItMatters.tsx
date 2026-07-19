@@ -24,7 +24,7 @@ const ITEMS = [
 ];
 
 export function WhyItMatters() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   return (
     <section className="relative py-24">

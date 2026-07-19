@@ -3,7 +3,7 @@ import { Heart } from "lucide-react";
 import { easeOut, revealViewport } from "@/lib/motion";
 
 export function Footer() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   return (
     <footer className="relative overflow-hidden border-t border-border/60 bg-background py-24">

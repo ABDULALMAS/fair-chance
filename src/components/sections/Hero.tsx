@@ -20,7 +20,7 @@ const item = {
 };
 
 export function Hero({ onShareClick, onReadClick }: HeroProps) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   return (
     <section className="relative isolate overflow-hidden pb-24 pt-28 md:pb-36 md:pt-36">

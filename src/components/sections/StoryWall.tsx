@@ -9,6 +9,8 @@ import { Quote } from "lucide-react";
 
 export function StoryWall({ onShareClick }: { onShareClick: () => void }) {
   const stories = useStoriesStore((s) => s.stories);
+
+  
   const loading = useStoriesStore((s) => s.loading);
   const error = useStoriesStore((s) => s.error);
   const fetchStories = useStoriesStore((s) => s.fetchStories);

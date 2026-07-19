@@ -11,23 +11,18 @@ import { easeOut, revealViewport, smoothTransition } from "@/lib/motion";
  * Featured, magazine-style story card. If `rotation` is provided, gently
  * crossfades to the next story every 15s - the "Story of the Moment".
  */
-export function FeaturedStory({
-  story,
-  rotation,
-}: {
-  story: Story;
-  rotation?: Story[];
-}) {
-  const shouldReduceMotion = useReducedMotion();
+export function FeaturedStory({ story, rotation }: { story: Story; rotation?: Story[] }) {
+  const shouldReduceMotion = false;
   const pool = rotation && rotation.length > 0 ? rotation : [story];
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
+    setIdx(0);
+  }, [story.id]);
+
+  useEffect(() => {
     if (pool.length <= 1 || shouldReduceMotion) return;
-    const t = window.setInterval(
-      () => setIdx((i) => (i + 1) % pool.length),
-      15000,
-    );
+    const t = window.setInterval(() => setIdx((i) => (i + 1) % pool.length), 12000);
     return () => window.clearInterval(t);
   }, [pool.length, shouldReduceMotion]);
 
@@ -52,6 +47,7 @@ export function FeaturedStory({
 
   return (
     <motion.article
+      id="featured-story"
       initial={shouldReduceMotion ? false : { opacity: 0, y: 34 }}
       whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={revealViewport}
@@ -87,10 +83,7 @@ export function FeaturedStory({
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-saffron/15 font-display text-xl text-foreground">
-                    {(current.anonymous
-                      ? "*"
-                      : current.name.charAt(0)
-                    ).toUpperCase()}
+                    {(current.anonymous ? "*" : current.name.charAt(0)).toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-medium">
@@ -100,9 +93,7 @@ export function FeaturedStory({
                       {current.city} &middot; {current.state}
                     </p>
                   </div>
-                  <Badge
-                    className={`ml-auto shrink-0 border-0 ${DREAM_COLORS[current.dream]}`}
-                  >
+                  <Badge className={`ml-auto shrink-0 border-0 ${DREAM_COLORS[current.dream]}`}>
                     {current.dream}
                   </Badge>
                 </div>
@@ -117,8 +108,8 @@ export function FeaturedStory({
               Why it matters
             </p>
             <p className="mt-4 font-display text-lg italic leading-relaxed text-foreground/80">
-              One student. One family. One quiet hope that the paper is honest,
-              and the process is fair.
+              One student. One family. One quiet hope that the paper is honest, and the process is
+              fair.
             </p>
           </div>
 
