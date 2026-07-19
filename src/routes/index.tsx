@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:image",
-        content: "https://fairchance.vercel.app/og-image.png",
+        content: "https://fair-chance-three.vercel.app/og-image.png",
       },
       {
         property: "og:image:width",
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/")({
       },
       {
         name: "twitter:image",
-        content: "https://fairchance.vercel.app/og-image.png",
+        content: "https://fair-chance-three.vercel.app/og-image.png",
       },
     ],
   }),
